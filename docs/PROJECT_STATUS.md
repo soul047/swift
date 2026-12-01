@@ -2,75 +2,69 @@
 
 기준일: 2026-12-01
 
-## 프로젝트 목표
+## 연구 목표
 
-SWIFT를 사용해 **원시지구(proto-Earth)와 테이아(Theia)의 거대 충돌**을 중력 + SPH로 계산하고, HDF5 스냅샷을 3D 뷰어에서 재생한 뒤 MP4로 제작한다.
+SWIFT로 원시지구(proto-Earth, 0.887 M⊕)와 테이아(Theia, 0.133 M⊕)의 거대 충돌을 중력 + SPH로 계산하고, HDF5 스냅샷을 3D 뷰어에서 재생한 뒤 MP4로 제작한다.
+
+## 계산 파이프라인과 단계 구분
+
+1. WoMa/SEAGen: 정수압 평형 프로파일 및 SPH 입자 초기조건 생성.
+2. SWIFT fixed-entropy settling: 원시지구와 테이아를 별도로 동역학적 정착.
+3. Impact IC 조립 및 검증: 정착된 두 천체를 목표 충돌 기하로 배치.
+4. SWIFT impact: fixed-entropy가 꺼진 충돌용 바이너리로 실제 거대 충돌.
+5. HDF5 snapshot → Flask/Three.js 뷰어 → MP4.
+
+WoMa의 정수압 프로파일 생성과 SWIFT settling은 서로 다른 작업이며, 같은 완료 상태로 합치지 않는다.
 
 ## 현재 병목
 
-현재 작업은 WoMa/Python 실행 환경의 실제 상태를 확인하고, 충돌 초기 조건의 물리량 및 YAML/EOS 경로를 검증하는 단계다. 이 검증이 끝나기 전에는 장시간 충돌 계산을 재실행하지 않는다.
+### 확인된 입력 파일 누락 문제
 
-이전 충돌 실행은 다음 오류로 입력 단계에서 중단됐다.
+이전 충돌 실행은 실행 폴더에서 상대경로 입력 파일을 찾지 못해 중단됐다.
 
-```text
 Reading ICs from file 'demo_impact_n50.hdf5'
 errno = 2
 No such file or directory
 Error while opening file 'demo_impact_n50.hdf5'.
-```
 
-원인은 실행 폴더에 상대경로 입력 파일이 없었던 것이다. 이후 아래 파일을 발견하고 새 실행 폴더에 복사했다.
+이후 파일을 발견하고 복사했다.
+- 원본: /home/soulm/SWIFT/examples/Planetary/DemoImpact/demo_impact_n50.hdf5
+- 복사본: /home/soulm/SWIFT/examples/Planetary/DemoImpactRun2/demo_impact_n50.hdf5
 
-- 원본: `/home/soulm/SWIFT/examples/Planetary/DemoImpact/demo_impact_n50.hdf5`
-- 복사본: `/home/soulm/SWIFT/examples/Planetary/DemoImpactRun2/demo_impact_n50.hdf5`
+복사본 7.7 MB. h5py 열기 성공. 그룹: Header, PartType0, RuntimePars, Units. Header 입자 수: 118,466.
 
-복사본 크기는 7.7 MB이며 h5py로 정상적으로 열렸다. 최상위 항목은 `Header`, `PartType0`, `RuntimePars`, `Units`이고 Header의 `NumPart_ThisFile`에는 118,466개 입자가 기록되어 있다.
+### 현재 Python 검사 해석
 
-## 물리 조건
+사용자가 검사한 /usr/bin/python3 (Python 3.14.4)에서는 woma, seagen, numba, scipy가 발견되지 않았다. NumPy 2.3.5와 h5py 3.15.1은 시스템 패키지로 존재했다.
 
-| 천체/항목 | 목표 |
-|---|---:|
-| 원시지구(proto-Earth) | 0.887 지구 질량 |
-| 테이아(Theia) | 0.133 지구 질량 |
-| 충돌각 | 45도 |
-| 상대속도 | 상호 탈출 속도 |
-| 시작 시점 | 최초 접촉 약 1시간 전 |
-| 명목 해상도 | n50 |
+이 검사는 시스템 Python만 검사한 것이고, .venv 가상환경의 상태를 나타내지 않는다. 실제 .venv 경로가 이전에 알려진 경로와 다른지 확인해야 한다. 환경 검사 전 WoMa 미설치로 확정하지 않는다.
 
-## 완료로 보고된 작업
+## 작업 상태
 
-- 원시지구 정착 계산 — 사용자 완료 보고
-- 테이아 정착 계산 — 사용자 완료 보고
-- 충돌 초기 조건 생성 준비 — 사용자 완료 보고
-- 초기 조건 HDF5 파일 발견·복사 및 파일 열기 검사 — 현재 대화에서 검증
+| 단계 | 상태 | 근거 |
+|---|---|---|
+| WoMa/SEAGen 정수압 프로파일 생성 | 과거 설치 기록 / 현재 환경 미검증 | 예전 venv 설치 메모와 최근 시스템 Python 검사 차이 |
+| 원시지구 정착 | 완료로 보고됨, 파일/로그 검증 필요 | 사용자 완료 보고 |
+| 테이아 정착 | 완료로 보고됨, 파일/로그 검증 필요 | 사용자 완료 보고 |
+| 결합 충돌 초기조건 찾기·복사 | 완료 | 파일 원본 발견 및 DemoImpactRun2 복사 |
+| HDF5 형식 열기 | 성공 | h5py가 그룹과 Header 읽음 |
+| 천체별 질량·속도·충돌각 검증 | 미완료 | 118,466 입자라는 수만 확인 |
+| YAML/EOS/MaterialID 검증 | 미완료 | 전체 YAML 및 데이터셋 검사 필요 |
+| 실제 충돌 계산 | 미검증 | 입력 파일 복사 후 재실행 로그 없음 |
+| 충돌 HDF5 스냅샷 | 확인 안 됨 | 복사 후 생성 여부 재점검 필요 |
+| Flask 서버 | 미해결 | 과거 포트 8765 미수신 |
+| 3D 재생 | 대기 | 서버 및 스냅샷 검증 필요 |
+| MP4 | 대기 | 3D 재생 검증 후 |
 
-## 미검증 / 미완료
+## 주요 실행 경로
 
-- [ ] 현재 Python 환경의 WoMa 설치 여부·버전·import 검증 (과거 설치 기록은 있으나 venv 경로 오류가 있어 미확정)
-- [ ] WoMa 및 EOS로 원시지구·테이아 초기 구조를 생성한 스크립트와 파라미터 provenance 확인
-- [ ] HDF5 내부 입자 위치·속도·질량으로 원시지구와 테이아 물리량 검증
-- [ ] 충돌 YAML 전체 검토
-- [ ] EOS 테이블 경로 확인
-- [ ] SWIFT 충돌 계산 정상 시작 확인
-- [ ] 첫 HDF5 스냅샷 생성 확인
-- [ ] Flask 서버 기동 오류 수정
-- [ ] 뷰어 API 데이터 반환 확인
-- [ ] Three.js 렌더링 및 재생 확인
-- [ ] MP4 녹화 후 파일 재생 확인
+- 원본 SWIFT: /home/soulm/SWIFT
+- 정착용 worktree: /home/soulm/SWIFT-settling-build
+- 정착 계산 디렉터리: /home/soulm/SWIFT-settling-build/examples/Planetary/DemoImpactInitCond
+- 기존 예제: /home/soulm/SWIFT/examples/Planetary/DemoImpact
+- 새 impact run: /home/soulm/SWIFT/examples/Planetary/DemoImpactRun2
+- viewer: /home/soulm/SWIFT/universe_simulator
 
-## 주의할 점
+## 우선순위
 
-- HDF5가 열리는 것은 파일 형식이 읽힌다는 뜻이지, 두 천체의 질량·속도·충돌 기하가 목표와 일치함을 완전히 입증하는 것은 아니다.
-- HDF5의 입자 수 118,466은 실제 확인값이다. 명목 n50 설정과 혼동하지 않는다.
-- WoMa가 과거 설치되었다는 기록과 현재 가상환경 경로의 activate 실패를 모두 보존한다. 현재 실행 환경에서 재확인하기 전에는 설치 완료로 표시하지 않는다.
-- 이전 snapshots 폴더가 비어 있었다는 진단은 입력 복사 이전 상태다. 파일 복사 후 실제 충돌 재실행 결과는 아직 확인하지 않았다.
-- Flask 연결 거부는 서버가 포트를 수신하지 않는 문제이며 스냅샷 부재와 별개다.
-
-
-## Python / WoMa 추가 진단 — 2026-12-01
-
-시스템 Python은 `/usr/bin/python3`, Python 3.14.4다. 해당 인터프리터에서 `woma`, `seagen`, `numba`, `scipy`는 발견되지 않았다. `numpy 2.3.5`, `h5py 3.15.1`은 시스템 경로에서 발견됐다.
-
-이는 시스템 Python의 상태이며 다른 venv까지 설치되어 있지 않다는 뜻은 아니다. 가상환경 검색 출력은 아직 공유되지 않았으므로, 먼저 그 결과를 받아 기존 환경을 재사용할 수 있는지 판단한다.
-
-SWIFT 공식 Planetary Initial Conditions 문서가 WoMa와 SEAGen을 사용 도구로 안내하므로 WoMa 의존성 검증을 충돌 전 필수 작업으로 유지한다.
+T1 Python/venv 및 SWIFT 빌드 기준선 → T9 WoMa/SEAGen 프로파일 → T10 개별 settling의 증거 확인 → T2 충돌 초기조건 물리 검증 → T3 YAML/EOS 검증 → T4 실제 충돌 → T5/T6 뷰어 → T7 MP4. T8 재현성 관리는 전 단계에 적용한다.
