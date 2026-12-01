@@ -1,72 +1,62 @@
-# 의존성 관리 — WoMa 및 Python 패키지
+# 의존성 관리 — WoMa, SEAGen 및 Python 환경
 
-## WoMa 상태
+## WoMa의 역할
 
-프로젝트 이전 기록에는 Python 가상환경에 `woma`가 설치되었다고 남아 있다. 그러나 현재 확인된 가상환경 후보 경로 `/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/activate`는 존재하지 않는다는 오류가 발생했다.
+SWIFT의 Planetary Initial Conditions 문서는 WoMa 및 SEAGen을 행성/프로파일 생성, 해당 프로파일에 맞는 SPH 입자 배치, 충돌체의 초기 위치·속도 설정에 사용하는 도구로 설명한다.
 
-따라서 현재 사용하는 Python 환경에서 WoMa가 설치되어 있고 실행 가능한지는 **확인되지 않았다**. 설치 여부를 추측해 완료 처리하지 않는다.
+WoMa는 질량, 층 구조, EOS, 열역학 관계 등을 사용해 정수압 평형 행성 프로파일을 계산하고, 해당 프로파일에 맞는 SPH 입자 초기조건을 만든다. WoMa 문서에는 충돌 초기조건을 위한 유틸리티도 설명되어 있다.
 
-## WoMa가 필요한 이유
+## SWIFT fixed-entropy settling과의 차이
 
-SWIFT 행성 초기 조건 문서는 WoMa와 SEAGen을 행성 프로파일 생성, 행성 내부 구조 계산, SPH 입자 배치 및 충돌체 초기 위치·속도 설정에 사용하는 도구로 안내한다. WoMa는 정수압 평형을 푸는 행성 모델을 만들고, 그 프로파일에 맞는 SPH 초기 조건 입자를 생성한다. 이 프로젝트의 원시지구(proto-Earth)와 테이아(Theia) 초기 구조를 재현하기 위해 설치·버전·EOS 연결·스크립트 사용 여부를 확인해야 한다.
+WoMa가 정수압 평형의 연속체 프로파일을 계산하는 것과 SWIFT가 이산 SPH 입자 집합을 동역학적으로 정착시키는 것은 별개다.
 
-공식 참고자료:
-- SWIFT Initial Conditions: https://swift.strw.leidenuniv.nl/docs/Planetary/initial_conditions.html
-- SWIFT Planetary Simulations: https://swift.strw.leidenuniv.nl/docs/Planetary/index.html
-- WoMa 소스 및 예제: https://github.com/srbonilla/WoMa
-- PyPI 패키지: https://pypi.org/project/woma/
+초기조건에 PartType0/Entropies가 포함되고 EOS가 specific entropy를 지원하면, --enable-planetary-fixed-entropy 옵션은 각 입자의 엔트로피를 유지하도록 매 단계 internal energy를 조정한다. SWIFT 문서는 이를 초기조건이 SPH 밀도 차이에 맞춰 정착할 때 entropy profile을 유지하는 방법으로 설명한다.
 
-## 필수 검증
+파이프라인:
+1. WoMa: 행성 프로파일 및 초기조건 구성
+2. SEAGen: SPH 입자 배치
+3. SWIFT fixed-entropy: 원시지구와 테이아 각각의 settling
+4. WoMa/초기조건 조립 스크립트: 충돌 위치·속도 및 결합 HDF5 준비
+5. SWIFT impact: fixed-entropy settling 옵션 없이 실제 충돌 계산
 
-- [ ] 현재 Python 실행 파일과 prefix 확인
-- [ ] `python -m pip show woma` 결과 확인
-- [ ] `import woma` 성공 여부 확인
-- [ ] WoMa 버전 및 패키지 설치 위치 기록
-- [ ] `seagen`, `numpy`, `numba`, `h5py` 등 실제 필요한 종속성도 같은 Python 환경에서 확인
-- [ ] 프로젝트 초기 조건 생성 스크립트에서 실제 WoMa 호출 여부 확인
-- [ ] WoMa가 사용하는 EOS 파일/데이터 경로 확인
-- [ ] 원시지구 및 테이아 생성 파라미터 보존
-- [ ] 생성된 HDF5와 생성 스크립트·로그·버전의 연결 관계 기록
+## 공식 요구사항 및 현재 릴리스
+
+PyPI의 WoMa 1.5.0은 Python >=3.8을 선언한다. 설명상 요구 패키지는 SEAGen >=1.5, NumPy, Numba >=0.50.1, h5py다. SWIFT planetary 문서는 traditional SPH에 --with-hydro=planetary 및 --with-equation-of-state=planetary를 사용한다고 명시한다. Planetary EOS 계산은 각 SPH 입자의 MaterialID를 요구한다. 실제 프로젝트 스크립트와 현재 환경에서 설치·실행 여부를 확인해야 한다.
+
+## 현재 설치 상태
+
+2026-12-01 사용자가 실행한 시스템 Python 검사:
+- Python: /usr/bin/python3
+- 버전: 3.14.4
+- woma: 시스템 Python에서 찾을 수 없음
+- seagen: 시스템 Python에서 찾을 수 없음
+- numba: 시스템 Python에서 찾을 수 없음
+- scipy: 시스템 Python에서 찾을 수 없음
+- numpy: 2.3.5
+- h5py: 3.15.1
+
+**주의:** 위 결과는 시스템 Python에만 해당한다. 프로젝트의 .venv는 별도 인터프리터를 가질 수 있으므로, 해당 가상환경의 bin/python 또는 bin/python3로 따로 검사하기 전까지 WoMa 미설치로 확정하지 않는다.
+
+## 검증해야 할 항목
+
+- [ ] 실제 .venv 디렉터리 경로와 pyvenv.cfg 확인
+- [ ] 그 venv의 Python 버전 및 실행 파일 경로 확인
+- [ ] venv Python에서 import woma와 버전 확인
+- [ ] SEAGen, NumPy, Numba, h5py의 venv 내 버전 확인
+- [ ] 초기조건 생성 스크립트가 그 venv에서 import/실행되는지 확인
+- [ ] WoMa EOS 테이블 및 SWIFT EOS 테이블 호환성 확인
+- [ ] 생성 HDF5의 MaterialIDs, Entropies, 질량, 위치, 속도 검증
+- [ ] 원시지구와 테이아 각각의 생성 파라미터와 provenance 기록
 
 ## 설치 정책
 
-WoMa가 현재 실행 환경에 없다면 기존 프로젝트가 사용하는 Python 버전과 의존성 요구사항을 먼저 확인한 후 설치한다. SWIFT의 행성 초기 조건 문서와 WoMa 패키지 요구사항을 기준으로 WoMa와 필요한 SEAGen/수치 계산 라이브러리 호환성을 확인한다. 시스템 Python에 무작정 설치하지 않는다. 기존 SWIFT 소스 트리나 다른 가상환경을 손상시키지 않도록 전용 venv 또는 이미 프로젝트에서 쓰는 검증된 환경을 선택한다.
+현재 .venv의 위치와 상태를 먼저 찾아 기존 환경을 재사용할지 결정한다. 시스템 Python에 무작정 pip 설치하지 않는다. 기존 venv를 덮어쓰거나 삭제하지 않는다. 패키지 설치가 필요하면 프로젝트 전용 새 venv를 별도 경로로 만들고, WoMa/SEAGen 및 SWIFT 예제의 실제 스크립트로 기능 검증한다.
 
-설치 후 단순 import만으로 완료 처리하지 않는다. 초기 조건 생성 스크립트가 필요한 EOS와 함께 실행되는지 검증한다.
-
-## 재현 정보 기록
-
-각 초기 조건 생성 작업에 다음을 기록한다.
-
-- WoMa 버전
-- Python 버전 및 가상환경 경로
-- EOS 모델/파일 이름과 버전
-- 원시지구 질량·조성·열역학 초기 상태
-- 테이아 질량·조성·열역학 초기 상태
-- 입자 수 및 입자 배치 파라미터
-- 사용한 생성 스크립트의 Git commit/SHA256
-- 출력 HDF5의 SHA256
-
-
-## 진단 결과 — 2026-12-01
-
-사용자가 실행한 시스템 Python 진단 결과:
-
-- Python: `/usr/bin/python3`
-- Python 버전: 3.14.4
-- `woma`: 현재 시스템 Python에서 찾을 수 없음
-- `seagen`: 현재 시스템 Python에서 찾을 수 없음
-- `numba`: 현재 시스템 Python에서 찾을 수 없음
-- `scipy`: 현재 시스템 Python에서 찾을 수 없음
-- `numpy`: 2.3.5, `/usr/lib/python3/dist-packages/numpy`
-- `h5py`: 3.15.1, `/usr/lib/python3/dist-packages/h5py`
-
-가상환경 검색 명령의 마지막 출력은 사용자 메시지에 포함되지 않았다. 따라서 별도 venv가 존재하는지 여부는 아직 미확정이다.
-
-### 기술 참고
-
-SWIFT 공식 문서는 행성 초기 조건 생성 도구로 WoMa와 SEAGen을 명시한다. PyPI의 WoMa 설명은 WoMa가 행성의 정수압 평형 프로파일을 만들고 그 프로파일에 맞는 SPH 입자 초기 조건을 생성하며, 의존성으로 SEAGen, NumPy, Numba, h5py를 든다. 현재 PyPI 메타데이터는 Python >=3.8을 요구한다. Numba 공식 지원표의 최신 계열은 Python 3.14 지원을 명시한다. 따라서 Python 3.14 자체가 즉시 배제되는 것은 아니지만, 이 프로젝트 스크립트와 종속성 조합의 실제 설치·실행 테스트가 필요하다.
+## 공식 참고
 
 - SWIFT Initial Conditions: https://swift.strw.leidenuniv.nl/docs/Planetary/initial_conditions.html
+- SWIFT Planetary Simulations: https://swift.strw.leidenuniv.nl/docs/Planetary/index.html
+- SWIFT Planetary Equations of State: https://swift.strw.leidenuniv.nl/docs/Planetary/equations_of_state.html
 - WoMa PyPI: https://pypi.org/project/woma/
-- Numba support matrix: https://numba.readthedocs.io/en/stable/user/installing.html
+- WoMa source/tutorial: https://github.com/srbonilla/WoMa
+- SEAGen: https://github.com/jkeger/seagen
