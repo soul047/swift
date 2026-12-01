@@ -56,12 +56,22 @@ WoMa의 정수압 평형 프로파일 생성과, SWIFT가 입자 집합에 대�
 
 ## Python / WoMa 상태
 
-- 이전 기록: Python 가상환경에 WoMa 및 일부 분석 패키지가 설치되어 있었다고 보고됨.
-- 최근 검사: /usr/bin/python3 (Python 3.14.4)에서는 woma, seagen, numba, scipy를 찾지 못했고, NumPy 2.3.5 및 h5py 3.15.1을 찾음.
-- **이 결과는 시스템 Python에 한정된다. .venv의 상태를 의미하지 않는다.**
-- 과거 기록된 /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/activate 경로는 오류가 발생했으므로, 실제 가상환경 위치를 먼저 찾아야 한다.
+2026-12-01에 사용자가 저장소의 읽기 전용 진단 스크립트를 실행해 기존 가상환경을 찾았다.
 
-상태 상세: docs/DEPENDENCIES.md, docs/ENVIRONMENT.md.
+- venv: /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv
+- Python: 3.14.4
+- WoMa: 1.5.0
+- SEAGen: 1.7
+- NumPy: 2.5.5
+- Numba: 0.68.1
+- h5py: 3.16.0
+- SciPy: 1.18.1
+- Matplotlib: 3.11.2
+- Flask: 3.1.3
+
+위 결과는 모듈 경로 검색과 배포판 버전 메타데이터 확인이다. 실제 import와 프로젝트의 초기조건 생성 스크립트 실행은 별도로 검증해야 한다. 시스템 Python(/usr/bin/python3) 결과와 .venv 결과를 혼동하지 않는다.
+
+상세: docs/DEPENDENCIES.md, docs/ENVIRONMENT.md. Import 검사 도구: scripts/verify_python_stack.py.
 
 ## 프로젝트 문서
 
