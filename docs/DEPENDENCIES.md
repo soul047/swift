@@ -60,3 +60,15 @@ PyPI의 WoMa 1.5.0은 Python >=3.8을 선언한다. 설명상 요구 패키지�
 - WoMa PyPI: https://pypi.org/project/woma/
 - WoMa source/tutorial: https://github.com/srbonilla/WoMa
 - SEAGen: https://github.com/jkeger/seagen
+
+
+## 패키지 버전 참고 — 2026-12-01 기준 확인
+
+- PyPI 최신 WoMa 릴리스로 표시된 버전: 1.5.0 (2026-03-06)
+- WoMa 메타데이터: Python >=3.8
+- WoMa 설명에 기재된 요구 패키지: SEAGen >=1.5, NumPy, Numba >=0.50.1, h5py
+- Numba 공식 지원표의 0.68.1은 Python >=3.10, <3.16 및 NumPy 1.22–<1.27 또는 2.0–<2.6 범위를 명시한다. 따라서 Python 3.14 자체는 최신 Numba에서 지원 범위에 있지만, WoMa/SEAGen/프로젝트 스크립트 전체 조합은 실제 venv에서 확인해야 한다.
+
+참고:
+- https://pypi.org/project/woma/
+- https://numba.readthedocs.io/en/stable/user/installing.html
