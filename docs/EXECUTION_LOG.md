@@ -2,18 +2,18 @@
 
 이 문서는 계산을 반복한 이유, 당시 상태, 변경 사항을 기록한다. 확인되지 않은 성공은 성공으로 기록하지 않는다.
 
-## E-001 — 표적 행성 정착
+## E-001 — 원시지구 정착
 
 - 상태: 사용자 완료 보고
 - 작업 폴더: `/home/soulm/SWIFT-settling-build/examples/Planetary/DemoImpactInitCond`
-- 목적: 충돌 전 표적 행성 내부 구조를 정착 계산
+- 목적: 테이아와 충돌하기 전 원시지구 내부 구조를 정착 계산
 - 검증 자료: 완료 로그/스냅샷의 현재 문서 첨부는 없음
 
-## E-002 — 충돌체 정착
+## E-002 — 테이아 정착
 
 - 상태: 사용자 완료 보고
 - 작업 폴더: 위와 동일한 정착 작업 영역
-- 목적: 충돌 전 충돌체 내부 구조를 정착 계산
+- 목적: 원시지구와 충돌할 테이아 내부 구조를 정착 계산
 - 검증 자료: 완료 로그/스냅샷의 현재 문서 첨부는 없음
 
 ## E-003 — 충돌 초기 조건 생성
@@ -21,6 +21,7 @@
 - 상태: 사용자가 초기 조건 준비 완료 보고
 - 기대 파일: `demo_impact_n50.hdf5`
 - 나중에 확인된 원본 위치: `/home/soulm/SWIFT/examples/Planetary/DemoImpact/demo_impact_n50.hdf5`
+- WoMa 기록: 이전 메모에는 `woma`가 Python venv에 설치되었다고 남아 있으나 현재 실행 가능한 환경과 버전은 검증되지 않음.
 
 ## E-004 — 첫 충돌 실행 시도
 
@@ -47,7 +48,8 @@
 - 실행한 활성화 경로: `/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/activate`
 - 결과: 해당 경로 없음
 - 참고: 같은 명령 묶음의 시스템 Python에서는 h5py import 및 HDF5 열기가 성공함.
-- 후속 조치: 실제 venv 위치를 탐색하고 Flask/h5py/numpy 실행 환경을 확정해야 함.
+- WoMa 상태: 과거 설치 기록은 있으나 이 환경이 확인되지 않아 현재 import/버전/실행 가능 여부는 미확정.
+- 후속 조치: 실제 venv 위치를 찾고 `woma`, Flask, h5py, numpy, scipy를 확인.
 
 ## E-007 — Flask 뷰어 연결 실패 (과거)
 
@@ -66,6 +68,7 @@
 - 사용 바이너리의 절대 경로 및 빌드 옵션
 - YAML 파일의 Git commit 또는 SHA256
 - 초기 조건 HDF5 경로 및 SHA256
+- WoMa/Python 버전과 초기 조건 생성 provenance
 - 출력 디렉터리
 - 로그 파일명
 - 종료 코드
