@@ -28,18 +28,30 @@
 
 .venv는 프로젝트별 Python 가상환경 디렉터리이며 시스템 Python과 별개다. 따라서 /usr/bin/python3 검사 결과를 .venv에 적용하지 않는다.
 
-이전 기록상 venv 후보:
- /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv
+2026-12-01 읽기 전용 진단 스크립트가 다음 venv와 interpreter를 확인했다.
 
-2026-11-30에 이 정확한 경로의 bin/activate를 실행했을 때 파일 없음 오류가 났다. 이는 해당 경로의 현재 상태를 재검증해야 한다는 뜻이며, 다른 venv가 없다는 증거는 아니다.
+- venv: /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv
+- interpreter: /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python
+- Python: 3.14.4
+- WoMa 1.5.0
+- SEAGen 1.7
+- NumPy 2.5.5
+- Numba 0.68.1
+- h5py 3.16.0
+- SciPy 1.18.1
+- Matplotlib 3.11.2
+- Flask 3.1.3
 
-2026-12-01 시스템 Python 검사:
-- /usr/bin/python3, Python 3.14.4
-- woma / seagen / numba / scipy: 시스템 Python에서 없음
-- NumPy 2.3.5
-- h5py 3.15.1
+모듈 경로와 배포판 버전이 이 venv의 site-packages에 있는 것으로 확인됐다. 실제 import 성공 여부는 별도 검증 스크립트로 확인한다.
 
-다음 단계는 /home/soulm 아래의 pyvenv.cfg 파일과 .venv/bin/python을 검색하고 각 venv Python으로 WoMa 및 종속성을 직접 검사하는 것이다. 기존 venv는 삭제·덮어쓰기하지 않는다.
+이전 source .venv/bin/activate 오류는 activate 스크립트의 존재 또는 호출 방식 문제일 수 있다. 그러나 venv의 Python 실행 파일 자체는 정상적으로 발견되었으므로, activate하지 않고 절대경로의 venv Python을 직접 호출하면 된다.
+
+실행:
+```bash
+/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python /home/soulm/SWIFT/scripts/verify_python_stack.py
+```
+
+시스템 Python(/usr/bin/python3)의 패키지 상태와 이 .venv의 패키지 상태를 혼동하지 않는다.
 
 ## SWIFT 빌드 구분
 - settling: /home/soulm/SWIFT-settling-build, planetary fixed entropy 활성화.
