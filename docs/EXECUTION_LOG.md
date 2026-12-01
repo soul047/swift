@@ -81,3 +81,24 @@
 - 생성 스냅샷 수와 파일 크기
 
 기존 결과를 덮어쓰지 말고 고유 RUN_ID별 출력 폴더를 사용한다.
+
+
+## E-009 — 기존 프로젝트 .venv 및 WoMa 패키지 확인 (2026-12-01)
+
+사용자가 scripts/diagnose_python_envs.sh를 실행해 기존 가상환경을 발견했다.
+
+- venv: `/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv`
+- interpreter: `.../.venv/bin/python`
+- Python: 3.14.4
+- WoMa: 1.5.0
+- SEAGen: 1.7
+- NumPy: 2.5.5
+- Numba: 0.68.1
+- h5py: 3.16.0
+- SciPy: 1.18.1
+- Matplotlib: 3.11.2
+- Flask: 3.1.3
+
+모듈 경로와 배포판 버전 메타데이터가 venv의 site-packages 아래에서 확인됐다. 이 스크립트는 모듈을 실제 import하지 않았으므로 import 및 초기조건 생성 코드의 실행 검증은 다음 단계다.
+
+중요: 이전 시스템 Python 검사(/usr/bin/python3)에서 WoMa가 보이지 않았던 것은 별도 환경이기 때문이다. 프로젝트 .venv에 WoMa가 설치되어 있으므로 재설치하지 않는다.
