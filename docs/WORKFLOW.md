@@ -46,6 +46,19 @@ WoMa는 질량, 조성, 층 구조, EOS, 열역학 관계 등을 바탕으로 �
 9. T7 — MP4 출력: 검증된 3D 재생에서 MP4를 만든다.
 10. T8 — 재현성 및 백업: 모든 단계의 실행 ID, 입력 해시, 로그, 출력 경로, 결과 해시를 기록한다.
 
+## Python 환경 확인
+
+기존 프로젝트 venv:
+`/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv`
+
+2026-12-01 진단에서 WoMa 1.5.0, SEAGen 1.7, NumPy 2.5.5, Numba 0.68.1, h5py 3.16.0, SciPy 1.18.1, Matplotlib 3.11.2, Flask 3.1.3이 해당 venv에서 발견되었다. 진단은 모듈 경로와 package metadata를 확인한 것이므로, 실제 import 테스트는 다음과 같이 수행한다.
+
+```bash
+/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python /home/soulm/SWIFT/scripts/verify_python_stack.py
+```
+
+venv의 Python을 절대경로로 직접 호출하므로 `source bin/activate`는 필요하지 않다. 기존 venv를 재설치하거나 덮어쓰지 않는다.
+
 ## 파일 및 환경 보호 규칙
 
 - 기존 /home/soulm/SWIFT 및 /home/soulm/SWIFT-settling-build를 삭제·덮어쓰지 않는다.
