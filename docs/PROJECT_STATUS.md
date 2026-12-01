@@ -65,3 +65,12 @@ Error while opening file 'demo_impact_n50.hdf5'.
 - WoMa가 과거 설치되었다는 기록과 현재 가상환경 경로의 activate 실패를 모두 보존한다. 현재 실행 환경에서 재확인하기 전에는 설치 완료로 표시하지 않는다.
 - 이전 snapshots 폴더가 비어 있었다는 진단은 입력 복사 이전 상태다. 파일 복사 후 실제 충돌 재실행 결과는 아직 확인하지 않았다.
 - Flask 연결 거부는 서버가 포트를 수신하지 않는 문제이며 스냅샷 부재와 별개다.
+
+
+## Python / WoMa 추가 진단 — 2026-12-01
+
+시스템 Python은 `/usr/bin/python3`, Python 3.14.4다. 해당 인터프리터에서 `woma`, `seagen`, `numba`, `scipy`는 발견되지 않았다. `numpy 2.3.5`, `h5py 3.15.1`은 시스템 경로에서 발견됐다.
+
+이는 시스템 Python의 상태이며 다른 venv까지 설치되어 있지 않다는 뜻은 아니다. 가상환경 검색 출력은 아직 공유되지 않았으므로, 먼저 그 결과를 받아 기존 환경을 재사용할 수 있는지 판단한다.
+
+SWIFT 공식 Planetary Initial Conditions 문서가 WoMa와 SEAGen을 사용 도구로 안내하므로 WoMa 의존성 검증을 충돌 전 필수 작업으로 유지한다.
