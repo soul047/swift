@@ -2,11 +2,15 @@
 
 기준일: 2026-12-01
 
+## 프로젝트 목표
+
+SWIFT를 사용해 **원시지구(proto-Earth)와 테이아(Theia)의 거대 충돌**을 중력 + SPH로 계산하고, HDF5 스냅샷을 3D 뷰어에서 재생한 뒤 MP4로 제작한다.
+
 ## 현재 병목
 
-현재 가장 중요한 단계는 **충돌 초기 조건 HDF5를 사용한 실제 충돌 계산의 재실행 및 정상 시작 확인**이다.
+현재 작업은 WoMa/Python 실행 환경의 실제 상태를 확인하고, 충돌 초기 조건의 물리량 및 YAML/EOS 경로를 검증하는 단계다. 이 검증이 끝나기 전에는 장시간 충돌 계산을 재실행하지 않는다.
 
-이전 실행 로그는 다음 오류로 중단됐다.
+이전 충돌 실행은 다음 오류로 입력 단계에서 중단됐다.
 
 ```text
 Reading ICs from file 'demo_impact_n50.hdf5'
@@ -15,35 +19,38 @@ No such file or directory
 Error while opening file 'demo_impact_n50.hdf5'.
 ```
 
-원인은 SWIFT가 실행 디렉터리에서 상대 경로 `demo_impact_n50.hdf5`를 열려고 했으나 파일이 없었던 것이다.
+원인은 실행 폴더에 상대경로 입력 파일이 없었던 것이다. 이후 아래 파일을 발견하고 새 실행 폴더에 복사했다.
 
-이후 파일을 다음 경로에서 발견했다.
+- 원본: `/home/soulm/SWIFT/examples/Planetary/DemoImpact/demo_impact_n50.hdf5`
+- 복사본: `/home/soulm/SWIFT/examples/Planetary/DemoImpactRun2/demo_impact_n50.hdf5`
 
-```text
-/home/soulm/SWIFT/examples/Planetary/DemoImpact/demo_impact_n50.hdf5
-```
+복사본 크기는 7.7 MB이며 h5py로 정상적으로 열렸다. 최상위 항목은 `Header`, `PartType0`, `RuntimePars`, `Units`이고 Header의 `NumPart_ThisFile`에는 118,466개 입자가 기록되어 있다.
 
-다음 경로로 복사했다.
+## 물리 조건
 
-```text
-/home/soulm/SWIFT/examples/Planetary/DemoImpactRun2/demo_impact_n50.hdf5
-```
-
-복사본 크기는 7.7 MB이며 Python h5py로 정상적으로 열렸다. 최상위 항목은 `Header`, `PartType0`, `RuntimePars`, `Units`다. Header의 `NumPart_ThisFile`에는 118,466개 입자가 기록되어 있다.
+| 천체/항목 | 목표 |
+|---|---:|
+| 원시지구(proto-Earth) | 0.887 지구 질량 |
+| 테이아(Theia) | 0.133 지구 질량 |
+| 충돌각 | 45도 |
+| 상대속도 | 상호 탈출 속도 |
+| 시작 시점 | 최초 접촉 약 1시간 전 |
+| 명목 해상도 | n50 |
 
 ## 완료로 보고된 작업
 
-- 표적 행성 정착 계산
-- 충돌체 정착 계산
-- 충돌 초기 조건 생성 준비
+- 원시지구 정착 계산 — 사용자 완료 보고
+- 테이아 정착 계산 — 사용자 완료 보고
+- 충돌 초기 조건 생성 준비 — 사용자 완료 보고
+- 초기 조건 HDF5 파일 발견·복사 및 파일 열기 검사 — 현재 대화에서 검증
 
-정착 계산의 상세 로그/최종 파일 검증은 아직 이 프로젝트 문서에서 첨부하지 않았으므로, '사용자 완료 보고'와 '현재 파일로 재검증 완료'를 구분한다.
+## 미검증 / 미완료
 
-## 진행 중 / 미완료
-
+- [ ] 현재 Python 환경의 WoMa 설치 여부·버전·import 검증 (과거 설치 기록은 있으나 venv 경로 오류가 있어 미확정)
+- [ ] WoMa 및 EOS로 원시지구·테이아 초기 구조를 생성한 스크립트와 파라미터 provenance 확인
+- [ ] HDF5 내부 입자 위치·속도·질량으로 원시지구와 테이아 물리량 검증
 - [ ] 충돌 YAML 전체 검토
 - [ ] EOS 테이블 경로 확인
-- [ ] HDF5 내부 입자 위치·속도·질량의 물리적 검증
 - [ ] SWIFT 충돌 계산 정상 시작 확인
 - [ ] 첫 HDF5 스냅샷 생성 확인
 - [ ] Flask 서버 기동 오류 수정
@@ -54,5 +61,7 @@ Error while opening file 'demo_impact_n50.hdf5'.
 ## 주의할 점
 
 - HDF5가 열리는 것은 파일 형식이 읽힌다는 뜻이지, 두 천체의 질량·속도·충돌 기하가 목표와 일치함을 완전히 입증하는 것은 아니다.
-- 이전 snapshots 폴더가 비어 있었다는 진단은 파일 복사 이전 상태다. 복사 후 재실행의 결과는 별도로 검사해야 한다.
-- Flask 연결 거부는 서버가 포트를 수신하지 않는 문제이며, 스냅샷 부재와는 별도의 문제다.
+- HDF5의 입자 수 118,466은 실제 확인값이다. 명목 n50 설정과 혼동하지 않는다.
+- WoMa가 과거 설치되었다는 기록과 현재 가상환경 경로의 activate 실패를 모두 보존한다. 현재 실행 환경에서 재확인하기 전에는 설치 완료로 표시하지 않는다.
+- 이전 snapshots 폴더가 비어 있었다는 진단은 입력 복사 이전 상태다. 파일 복사 후 실제 충돌 재실행 결과는 아직 확인하지 않았다.
+- Flask 연결 거부는 서버가 포트를 수신하지 않는 문제이며 스냅샷 부재와 별개다.
