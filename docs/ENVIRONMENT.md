@@ -59,3 +59,21 @@ soulm@minhoo:~/SWIFT/examples/Planetary/DemoImpactRun2$
 - 기본 포트: 8765
 - 스냅샷 폴더는 환경변수 `SWIFT_SNAPSHOT_DIR`로 지정할 수 있도록 기존 앱에 설정되어 있다고 이전 코드 확인 기록에 남아 있음.
 - 앱 시작 방식과 실제 서버 리스닝 상태를 재검증해야 한다.
+
+
+## 시스템 Python 진단 — 2026-12-01
+
+사용자가 실행한 검사에서:
+
+| 패키지 | 시스템 Python 3.14.4 |
+|---|---|
+| woma | 찾을 수 없음 |
+| seagen | 찾을 수 없음 |
+| numpy | 2.3.5 |
+| numba | 찾을 수 없음 |
+| h5py | 3.15.1 |
+| scipy | 찾을 수 없음 |
+
+Python executable: `/usr/bin/python3`.
+
+이 결과는 시스템 Python에 대한 검사다. 다른 가상환경에 설치되어 있을 가능성과 별도 venv 검색 결과는 아직 확정하지 않는다. Python 3.14를 곧바로 버릴 필요는 없으며, WoMa 및 SEAGen의 현재 패키지 조합을 전용 venv에서 시험하고 프로젝트 스크립트로 검증한다.
