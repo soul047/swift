@@ -33,19 +33,39 @@ PyPI의 WoMa 1.5.0은 Python >=3.8을 선언한다. 설명상 요구 패키지�
 
 따라서 Python 3.14를 우선 배제하지 않고, 실제 기존 .venv를 찾은 뒤 해당 interpreter에서 패키지 import와 프로젝트 초기조건 생성 스크립트를 검증한다.
 
-## 현재 설치 상태
+## 현재 설치 상태 — 프로젝트 .venv 확인됨 (2026-12-01)
 
-2026-12-01 사용자가 실행한 시스템 Python 검사:
-- Python: /usr/bin/python3
-- 버전: 3.14.4
-- woma: 시스템 Python에서 찾을 수 없음
-- seagen: 시스템 Python에서 찾을 수 없음
-- numba: 시스템 Python에서 찾을 수 없음
-- scipy: 시스템 Python에서 찾을 수 없음
-- numpy: 2.3.5
-- h5py: 3.15.1
+사용자가 저장소의 읽기 전용 진단 스크립트를 실행해 다음 가상환경을 발견했다.
 
-**주의:** 위 결과는 시스템 Python에만 해당한다. 프로젝트의 .venv는 별도 인터프리터를 가질 수 있으므로, 해당 가상환경의 bin/python 또는 bin/python3로 따로 검사하기 전까지 WoMa 미설치로 확정하지 않는다.
+```text
+/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv
+```
+
+해당 가상환경의 interpreter 및 확인된 배포판 버전:
+
+| 패키지 | 버전 |
+|---|---:|
+| Python | 3.14.4 |
+| WoMa (woma) | 1.5.0 |
+| SEAGen (seagen) | 1.7 |
+| NumPy | 2.5.5 |
+| Numba | 0.68.1 |
+| h5py | 3.16.0 |
+| SciPy | 1.18.1 |
+| Matplotlib | 3.11.2 |
+| Flask | 3.1.3 |
+
+모듈 탐색 경로는 모두 해당 venv의 `lib/python3.14/site-packages` 아래로 확인됐다. 이는 이 가상환경에 패키지들이 설치되어 있다는 근거다. 다만 진단 도구는 `find_spec` 및 distribution metadata를 사용했으므로, 모든 모듈의 실제 import 성공이나 초기조건 생성 스크립트의 정상 동작까지 입증한 것은 아니다.
+
+이전 /usr/bin/python3 (Python 3.14.4) 검사에서는 woma, seagen, numba, scipy가 없었다. 이는 시스템 Python과 프로젝트 .venv가 별도 환경이기 때문에 서로 모순되지 않는다.
+
+실제 import 검사는 다음 명령으로 수행한다.
+
+```bash
+/home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv/bin/python /home/soulm/SWIFT/scripts/verify_python_stack.py
+```
+
+**현재 판단:** WoMa는 프로젝트 .venv에 설치되어 있다. 재설치하지 않는다. 다음 작업은 실제 import와 WoMa/SEAGen 초기조건 생성 코드의 실행 검증이다.
 
 ## 검증해야 할 항목
 
