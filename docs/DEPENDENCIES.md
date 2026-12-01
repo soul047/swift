@@ -23,6 +23,16 @@ WoMa가 정수압 평형의 연속체 프로파일을 계산하는 것과 SWIFT�
 
 PyPI의 WoMa 1.5.0은 Python >=3.8을 선언한다. 설명상 요구 패키지는 SEAGen >=1.5, NumPy, Numba >=0.50.1, h5py다. SWIFT planetary 문서는 traditional SPH에 --with-hydro=planetary 및 --with-equation-of-state=planetary를 사용한다고 명시한다. Planetary EOS 계산은 각 SPH 입자의 MaterialID를 요구한다. 실제 프로젝트 스크립트와 현재 환경에서 설치·실행 여부를 확인해야 한다.
 
+## 확인된 공식 패키지 메타데이터 — 2026-12-01
+
+- PyPI 최신 WoMa로 표시된 릴리스: 1.5.0 (2026-03-06)
+- Requires-Python: >=3.8
+- PyPI 설명에 기재된 요구 패키지: SEAGen >=1.5, NumPy, Numba >=0.50.1, h5py
+- Numba 0.68.1 support matrix: Python >=3.10, <3.16; NumPy 1.22–<1.27 또는 2.0–<2.6
+- 현재 시스템 Python의 NumPy 2.3.5는 Numba 0.68.1의 명시된 NumPy 범위 안에 있지만, 이 사실만으로 WoMa 전체 환경 호환성이 입증되지는 않는다.
+
+따라서 Python 3.14를 우선 배제하지 않고, 실제 기존 .venv를 찾은 뒤 해당 interpreter에서 패키지 import와 프로젝트 초기조건 생성 스크립트를 검증한다.
+
 ## 현재 설치 상태
 
 2026-12-01 사용자가 실행한 시스템 Python 검사:
