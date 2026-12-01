@@ -63,3 +63,17 @@ WoMa는 질량, 조성, 층 구조, EOS, 열역학 관계 등을 바탕으로 �
 - WoMa package: https://pypi.org/project/woma/
 - WoMa source/tutorial: https://github.com/srbonilla/WoMa
 - SEAGen source: https://github.com/jkeger/seagen
+
+
+## 현재 가상환경 진단 명령
+
+저장소에 추가된 읽기 전용 스크립트:
+`scripts/diagnose_python_envs.sh`
+
+Ubuntu Bash에서 /home/soulm/SWIFT로 이동한 후 실행한다.
+
+```bash
+bash scripts/diagnose_python_envs.sh
+```
+
+시스템 Python이 아닌 검색된 각 venv 인터프리터를 직접 호출하므로, .venv 상태를 별도로 확인할 수 있다.
