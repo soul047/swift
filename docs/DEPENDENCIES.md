@@ -46,3 +46,27 @@ WoMa가 현재 실행 환경에 없다면 기존 프로젝트가 사용하는 Py
 - 입자 수 및 입자 배치 파라미터
 - 사용한 생성 스크립트의 Git commit/SHA256
 - 출력 HDF5의 SHA256
+
+
+## 진단 결과 — 2026-12-01
+
+사용자가 실행한 시스템 Python 진단 결과:
+
+- Python: `/usr/bin/python3`
+- Python 버전: 3.14.4
+- `woma`: 현재 시스템 Python에서 찾을 수 없음
+- `seagen`: 현재 시스템 Python에서 찾을 수 없음
+- `numba`: 현재 시스템 Python에서 찾을 수 없음
+- `scipy`: 현재 시스템 Python에서 찾을 수 없음
+- `numpy`: 2.3.5, `/usr/lib/python3/dist-packages/numpy`
+- `h5py`: 3.15.1, `/usr/lib/python3/dist-packages/h5py`
+
+가상환경 검색 명령의 마지막 출력은 사용자 메시지에 포함되지 않았다. 따라서 별도 venv가 존재하는지 여부는 아직 미확정이다.
+
+### 기술 참고
+
+SWIFT 공식 문서는 행성 초기 조건 생성 도구로 WoMa와 SEAGen을 명시한다. PyPI의 WoMa 설명은 WoMa가 행성의 정수압 평형 프로파일을 만들고 그 프로파일에 맞는 SPH 입자 초기 조건을 생성하며, 의존성으로 SEAGen, NumPy, Numba, h5py를 든다. 현재 PyPI 메타데이터는 Python >=3.8을 요구한다. Numba 공식 지원표의 최신 계열은 Python 3.14 지원을 명시한다. 따라서 Python 3.14 자체가 즉시 배제되는 것은 아니지만, 이 프로젝트 스크립트와 종속성 조합의 실제 설치·실행 테스트가 필요하다.
+
+- SWIFT Initial Conditions: https://swift.strw.leidenuniv.nl/docs/Planetary/initial_conditions.html
+- WoMa PyPI: https://pypi.org/project/woma/
+- Numba support matrix: https://numba.readthedocs.io/en/stable/user/installing.html
