@@ -51,3 +51,16 @@
 - 기본 포트 8765
 - snapshots 디렉터리는 실제 충돌 출력 위치로 지정해야 함.
 - 이전 연결 거부 문제는 스냅샷 유무와 별도로 서버 프로세스 및 포트 상태를 확인한다.
+
+
+## 읽기 전용 venv 진단 스크립트
+
+저장소의 scripts/diagnose_python_envs.sh는 /home/soulm 아래 pyvenv.cfg를 찾아 각 가상환경의 bin/python 또는 bin/python3로 패키지 존재 여부와 버전을 출력한다. 환경을 활성화하거나 수정·삭제·생성하지 않는다.
+
+실행:
+```bash
+cd /home/soulm/SWIFT
+bash scripts/diagnose_python_envs.sh
+```
+
+이 스크립트가 검색한 가상환경 각각의 결과를 보고 기존 .venv를 재사용할지 결정한다.
