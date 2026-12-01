@@ -1,57 +1,60 @@
 # 원시지구–테이아 거대 충돌 물리 설정
 
-## 목표 구성
-
-이 프로젝트의 과학적 시나리오는 일반적인 두 행성 충돌이 아니라, 달 형성의 대표적 거대 충돌 시나리오에 해당하는 **원시지구(proto-Earth)와 테이아(Theia)의 충돌**이다.
+## 연구 시나리오
+본 프로젝트의 목표는 일반적인 두 행성 충돌이 아니라 원시지구(proto-Earth)와 테이아(Theia)의 거대 충돌을 SPH로 계산하는 것이다.
 
 | 천체 | 역할 | 목표 질량 |
 |---|---|---:|
-| 원시지구(proto-Earth) | 표적 행성 | 0.887 M⊕ |
-| 테이아(Theia) | 충돌체 | 0.133 M⊕ |
+| 원시지구 | 표적 | 0.887 M⊕ |
+| 테이아 | 충돌체 | 0.133 M⊕ |
 
-| 파라미터 | 목표 |
-|---|---:|
-| 총 질량 | 1.020 M⊕ |
-| 충돌 각도 | 45° |
-| 상대 속도 | 상호 탈출 속도 |
-| 시작 시점 | 최초 접촉 약 1시간 전 |
-| 명목 입자 해상도 | n50, 약 10^5 수준 |
+- 충돌각: 45°
+- 상대 속도: 상호 탈출 속도
+- 시작 시점: 최초 접촉 약 1시간 전
+- 명목 해상도: n50
+- 현재 결합 파일 Header 입자 수: 118,466 (천체별 실제 질량 검증 미완료)
 
-## WoMa와 초기 조건
+## 생성 및 정착 단계
 
-WoMa(Python 패키지 `woma`)의 설치와 실제 사용 환경은 별도 검증 대상이다. 과거 설치 기록은 있지만, 현재 Python 가상환경 경로가 유효하지 않아 재확인이 필요하다.
+1. WoMa에서 원시지구와 테이아의 물질 층, EOS, 온도-밀도/엔트로피 관계를 지정하고 정수압 평형 프로파일을 계산한다.
+2. WoMa/SEAGen에서 SPH 입자를 프로파일에 맞게 배치한다.
+3. 각 천체를 SWIFT fixed-entropy settling 빌드에서 개별적으로 진화시킨다.
+4. 정착된 두 천체를 충돌 기하에 맞게 배치하고 HDF5로 결합한다.
+5. 결합 파일에서 천체별 질량, 위치, 속도, 각도, MaterialID, Entropies/EOS 연결을 검증한다.
+6. 검증을 마친 뒤 충돌용 SWIFT 빌드로 실제 충돌을 계산한다.
 
-원시지구 및 테이아의 내부 구조/입자 초기 조건 생성에 사용한 WoMa 버전, EOS, 입력 파라미터, 생성 스크립트는 기록되어야 한다. 기존 `demo_impact_n50.hdf5`가 WoMa에 의해 생성된 파일인지, 어떤 설정으로 생성됐는지도 스크립트와 로그를 통해 확인한다.
+WoMa의 정수압 프로파일이 계산되었다는 것과 이산 입자들이 SWIFT에서 동역학적으로 정착했다는 것은 다른 조건이다.
 
-## 실제 입력 파일에서 관찰된 값
+## HDF5에서 확인된 정보
 
-파일: `demo_impact_n50.hdf5`
+파일: demo_impact_n50.hdf5
+- 크기: 약 7.7 MB
+- 최상위 그룹: Header, PartType0, RuntimePars, Units
+- Header NumPart_ThisFile: 118,466
+- Header Time: 0
+- Flag_Entropy_ICs: 0
 
-- 파일 크기: 7.7 MB
-- HDF5 최상위 그룹: `Header`, `PartType0`, `RuntimePars`, `Units`
-- Header `NumPart_ThisFile`: 118,466 particles
-- Header `Time`: 0
-- Header `Flag_Entropy_ICs`: 0
+HDF5 구조를 열 수 있다는 것은 확인했으나, 아래 검증은 여전히 필요하다.
+- 천체별 particle set 구분
+- 천체별 질량 합계
+- 질량중심과 속도
+- 상호 탈출 속도와 초기 상대속도
+- 충돌 파라미터와 실제 충돌각
+- MaterialIDs와 EOS 매핑
+- Entropies의 존재 및 의미
+- 내부 에너지와 밀도 분포
 
-## 검증이 필요한 물리량
+## SWIFT 빌드 설정
 
-다음은 입력 파일을 추가 분석하여 목표와 대조해야 한다.
+SWIFT 공식 planetary 문서는 traditional SPH에 --with-hydro=planetary와 --with-equation-of-state=planetary를 사용한다고 안내한다. Planetary EOS 계산은 각 SPH 입자의 MaterialID를 필요로 한다. 실제 빌드 설정과 파일 항목은 T1/T2/T3에서 확인한다.
 
-1. 원시지구 및 테이아의 개별 입자 질량 합계
-2. 각 천체의 질량 중심 위치
-3. 각 천체의 질량 중심 속도
-4. 두 천체의 상대속도와 상호 탈출 속도
-5. 위치·속도로 계산한 충돌 파라미터와 충돌각
-6. 내부 에너지, 밀도 및 EOS 메타데이터의 일관성
-7. 두 천체의 분리된 입자 집합과 각각의 초기 정착 상태
-
-## 빌드 구분
-
-- 정착 계산: `SWIFT-settling-build`, planetary fixed entropy 활성화.
-- 충돌 계산: 원본 `SWIFT`, planetary fixed entropy 비활성화.
-
-빌드 옵션은 각 실행 바이너리의 실제 설정을 확인해 유지한다. 서로 다른 목적의 바이너리를 교체하거나 덮어쓰지 않는다.
+- settling 바이너리: fixed-entropy 활성화
+- impact 바이너리: fixed-entropy 비활성화
 
 ## 해상도 주의
+n50은 데모 수준이다. 수렴성 테스트 없이는 고해상도·수렴된 과학 결과로 표현하지 않는다.
 
-현재 구성은 데모 수준이다. 해상도 수렴 검토 없이 이를 고해상도 최종 과학 결과라고 표현하지 않는다.
+## 참고
+- SWIFT Initial Conditions: https://swift.strw.leidenuniv.nl/docs/Planetary/initial_conditions.html
+- SWIFT Planetary Equations of State: https://swift.strw.leidenuniv.nl/docs/Planetary/equations_of_state.html
+- WoMa: https://pypi.org/project/woma/
