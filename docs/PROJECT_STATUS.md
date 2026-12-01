@@ -33,11 +33,25 @@ Error while opening file 'demo_impact_n50.hdf5'.
 
 복사본 7.7 MB. h5py 열기 성공. 그룹: Header, PartType0, RuntimePars, Units. Header 입자 수: 118,466.
 
-### 현재 Python 검사 해석
+### 현재 Python / WoMa 검사 결과
 
-사용자가 검사한 /usr/bin/python3 (Python 3.14.4)에서는 woma, seagen, numba, scipy가 발견되지 않았다. NumPy 2.3.5와 h5py 3.15.1은 시스템 패키지로 존재했다.
+사용자가 실행한 읽기 전용 진단 스크립트가 기존 가상환경을 발견했다.
 
-이 검사는 시스템 Python만 검사한 것이고, .venv 가상환경의 상태를 나타내지 않는다. 실제 .venv 경로가 이전에 알려진 경로와 다른지 확인해야 한다. 환경 검사 전 WoMa 미설치로 확정하지 않는다.
+- venv: /home/soulm/SWIFT/examples/Planetary/DemoImpact/.venv
+- Python 3.14.4
+- WoMa 1.5.0
+- SEAGen 1.7
+- NumPy 2.5.5
+- Numba 0.68.1
+- h5py 3.16.0
+- SciPy 1.18.1
+- Matplotlib 3.11.2
+- Flask 3.1.3
+
+이전 /usr/bin/python3 검사에서 WoMa 등이 발견되지 않은 것은 시스템 Python에만 해당한다. .venv에는 필요한 패키지 메타데이터와 모듈 경로가 확인됐다. 진단 스크립트는 find_spec 및 import metadata를 확인했으며, 실제 import와 생성 스크립트 실행은 별도 검증 대상이다.
+
+추가 검증 스크립트: scripts/verify_python_stack.py.
+
 
 ## 작업 상태
 
